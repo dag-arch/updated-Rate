@@ -18,11 +18,19 @@ if (file.exists(file)) {
 new <- new[!duplicated(new$Date), ]
 write.csv(new, file, row.names = FALSE)
 
+last <- new[which.max(new$Date), ]
+
 p <- ggplot(new, aes(Date, ETB_per_USD)) +
   geom_line(colour = "blue", linewidth = 1) +
-  geom_point(colour = "blue") +
+  geom_point(colour = "blue", size = 2) +
+  expand_limits(y = range(new$ETB_per_USD) + c(-1, 1)) +
+  scale_x_date(date_labels = "%d %b %Y",
+               breaks = function(x) unique(as.Date(pretty(x)))) +
   labs(title = "Official ETB/USD Rate Over Time",
-       y = "Exchange Rate (ETB per 1 USD)") +
+       subtitle = sprintf("Latest: %.2f ETB per USD (%s)",
+                          last$ETB_per_USD, format(last$Date, "%d %b %Y")),
+       x = "Date", y = "ETB per 1 USD") +
   theme_minimal()
 
 ggsave("etb_usd.png", p, width = 7, height = 5, bg = "white")
+     
